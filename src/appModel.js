@@ -23,7 +23,7 @@ const bus = require('./bus');
 
 // First of all, read what we currently have in the query string.
 const qs = queryState({
-  graph: 'amsterdam-roads'
+  graph: 'cuaroo'
 });
 
 qs.onChange(updateStateFromQueryString);
@@ -61,7 +61,7 @@ const api = {
   progress: new Progress(),
   stats,
 
-  routeStart, 
+  routeStart,
   routeEnd,
   pathInfo: {
     svgPath: '',
@@ -81,8 +81,8 @@ module.exports = api;
 // The app model is ready at this point.
 
 function updateStateFromQueryString(queryState) {
-  let searchChanged = (queryState.fromId !== routeStart.pointId) || 
-                      (queryState.toId !== routeEnd.pointId);
+  let searchChanged = (queryState.fromId !== routeStart.pointId) ||
+    (queryState.toId !== routeEnd.pointId);
 
   if (searchChanged) {
     setCurrentSearchFromQueryState();
@@ -103,7 +103,7 @@ function updateSearchAlgorithm() {
 
 function getRouteHandleUnderCursor(e, scene) {
   let transform = scene.getTransform();
-  let scale = transform.scale/scene.getPixelRatio();
+  let scale = transform.scale / scene.getPixelRatio();
 
   if (routeStart.intersects(e.sceneX, e.sceneY, scale)) {
     return routeStart;
@@ -121,7 +121,7 @@ function updateRoute() {
   if (!(routeStart.visible && routeEnd.visible)) {
     api.pathInfo.svgPath = '';
     return;
-  } 
+  }
 
   let fromId = routeStart.pointId;
   let toId = routeEnd.pointId;
@@ -134,7 +134,7 @@ function updateRoute() {
   api.pathInfo.noPath = path.length === 0;
   api.pathInfo.svgPath = getSvgPath(path);
 
-  stats.lastSearchTook = (Math.round(end * 100)/100) + 'ms';
+  stats.lastSearchTook = (Math.round(end * 100) / 100) + 'ms';
   stats.pathLength = getPathLength(path);
   stats.visible = true;
 }
@@ -145,11 +145,11 @@ function updateQueryString() {
     // need to throttle
     clearTimeout(pendingQueryStringUpdate);
     pendingQueryStringUpdate = 0;
-  } 
+  }
 
   pendingQueryStringUpdate = setTimeout(() => {
     pendingQueryStringUpdate = 0;
-    if(!(routeStart.visible && routeEnd.visible)) return;
+    if (!(routeStart.visible && routeEnd.visible)) return;
 
     let fromId = routeStart.pointId;
     let toId = routeEnd.pointId;
@@ -204,9 +204,9 @@ function loadPositions() {
   api.progress.reset();
 
   loadGraph(graphName, api.progress).then(setApplicationModelVariables)
-  .catch((e) => {
-    api.progress.setError('Could not load the graph', e);
-  });
+    .catch((e) => {
+      api.progress.setError('Could not load the graph', e);
+    });
 }
 
 function setApplicationModelVariables(loaded) {
@@ -233,7 +233,7 @@ function initHitTestTree(loadedPoints) {
       if (i % 500 !== 0) return;
 
       api.progress.message = 'Initializing tree for point & click'
-      api.progress.completed = Math.round(100 * i/total) + '%';
+      api.progress.completed = Math.round(100 * i / total) + '%';
     },
     done() {
       api.progress.treeReady = true;
@@ -297,7 +297,7 @@ function updateSelectedGraph() {
 }
 
 function numberWithCommas(x) {
-    return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
 function findPath(fromId, toId) {
@@ -322,12 +322,12 @@ function getGraph() {
 function findNearestPoint(x, y, maxDistanceToExplore = 2000) {
   if (!hetTestTree) return;
 
-  let points = hetTestTree.pointsAround(x, y, maxDistanceToExplore).map(idx => graph.getNode(idx/2))
-  .sort((a, b) => {
-    let da = pointDistance(a.data, x, y);
-    let db = pointDistance(b.data, x, y)
-    return da - db;
-  });
+  let points = hetTestTree.pointsAround(x, y, maxDistanceToExplore).map(idx => graph.getNode(idx / 2))
+    .sort((a, b) => {
+      let da = pointDistance(a.data, x, y);
+      let db = pointDistance(b.data, x, y)
+      return da - db;
+    });
 
   if (points.length > 0) {
     return points[0];
